@@ -1,0 +1,316 @@
+/* Las letras van con la página, sin pedirlas a otro servidor */
+@font-face{font-family:Montserrat;src:url(letras/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Lora;src:url(letras/lora.woff2) format("woff2");font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:Mientras;src:local("Roboto"),local("Arial");size-adjust:112%}
+
+/* Mismos colores del anuncio: madera, crema, verde del producto y el dorado de "Paga al recibir" */
+:root{color-scheme:light;--pared:#f1dfc7;--crema:#fffaf0;--verde:#17351f;--boton:#43702f;--oro:#f3d98f;--gris:#5d5a48;--linea:#e4d3b8;--error:#a3260f;--tinta:#b4461c;--salta:cubic-bezier(.3,1.7,.45,1);--suave:cubic-bezier(.2,.85,.25,1)}
+*,*::before,*::after{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--pared);color:var(--verde);font:500 16px/1.5 Montserrat,Mientras,system-ui,sans-serif}
+#root{overflow:hidden}
+ul{list-style:none}
+fieldset{border:0}
+img,video{display:block;max-width:100%}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:0;-webkit-appearance:none;appearance:none}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:800;line-height:1.04;letter-spacing:-.025em;text-wrap:balance}
+i{font-family:Lora,Georgia,serif;font-weight:600;letter-spacing:-.01em}
+:focus-visible{outline:3px solid var(--boton);outline-offset:3px}
+
+/* ---------- La cinta corrediza de arriba ---------- */
+.cinta{overflow:hidden;background:var(--verde);border-bottom:3px solid #0c2013;padding:11px 0}
+.cinta div{display:flex;width:-webkit-max-content;width:max-content;animation:corre 34s linear infinite}
+.cinta p{display:flex;flex:none}
+.cinta span{display:flex;align-items:center;gap:13px;padding-right:13px;color:var(--oro);font-weight:800;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.cinta span::after{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#f3d98f8c}
+
+/* ---------- Primera pantalla ---------- */
+.compra{display:grid}
+.clip{position:relative;width:100%;height:100%;overflow:hidden}
+.clip img,.clip video{width:100%;height:100%;object-fit:cover;object-position:var(--foco,50% 50%)}
+.clip video{position:absolute;top:0;left:0;opacity:0;transition:opacity .35s}
+.clip video.corre{opacity:1}
+.foto{position:relative;--foco:50% 60%;height:43vh;height:43svh;min-height:230px;max-height:440px;margin:10px 10px 0;border-radius:24px;overflow:hidden;background:#e2c8a6}
+/* El sello dorado: lo primero que grita "hoy no sacas un peso" */
+.estampilla{position:absolute;z-index:2;right:13px;bottom:13px;display:grid;place-content:center;width:94px;height:94px;border-radius:50%;background:var(--oro);color:var(--verde);box-shadow:0 0 0 3px var(--oro),0 0 0 6px var(--verde),0 10px 24px #17351f5e;transform:rotate(-9deg);text-align:center;font-weight:800;line-height:1;text-transform:uppercase;
+  /* Cae como un sello de verdad y después brinca cada rato para que nadie se lo pierda */
+  animation:sello-cae .72s var(--salta) .5s backwards,sello-salta 1.9s ease-in-out 1.2s infinite}
+@keyframes sello-cae{0%{opacity:0;transform:rotate(14deg) scale(2.3)}55%{opacity:1}100%{opacity:1;transform:rotate(-9deg) scale(1)}}
+/* Brinca sin parar: nunca se queda quieto */
+@keyframes sello-salta{0%,100%{transform:rotate(-9deg) translateY(0) scale(1)}25%{transform:rotate(-12deg) translateY(-9px) scale(1.06)}50%{transform:rotate(-9deg) translateY(0) scale(1.02,.97)}75%{transform:rotate(-6deg) translateY(-7px) scale(1.05)}}
+/* El anillo dorado sale sin descanso, como un radar */
+.estampilla::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid var(--oro);pointer-events:none;opacity:0;animation:sello-onda 1.9s ease-out 1.2s infinite}
+@keyframes sello-onda{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.26)}}
+/* Y el brillo lo cruza una y otra vez, sin pausa */
+.estampilla::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(100deg,#fff0 38%,#ffffffb3 49%,#ffffffd9 51%,#ffffffb3 53%,#fff0 64%);background-size:260% 100%;background-position:165% 0;animation:lustre 1.9s linear 1.2s infinite}
+.estampilla small{display:block;font-size:12px;letter-spacing:.17em;margin:0 0 3px 2px}
+.estampilla b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.panel{padding:16px 16px 44px}
+.nombre{display:grid;gap:12px;margin-bottom:58px}
+h1{font-size:clamp(32px,10vw,56px);white-space:nowrap}
+.promesa{font-size:clamp(15.5px,4.2vw,18px);line-height:1.5;max-width:36ch;color:#2c4b31}
+.promesa i{font-size:1.05em}
+/* El resaltador dorado se pinta solo, como si alguien lo subrayara al llegar */
+.promesa b{font-weight:800;color:var(--verde);background:linear-gradient(var(--oro),var(--oro)) no-repeat 0 100%/100% .42em;animation:subraya .55s var(--suave) 1s backwards}
+@keyframes subraya{from{background-size:0 .42em}}
+
+/* ---------- Que la primera pantalla nunca esté quieta ----------
+   Abajo todo entra al deslizar, pero arriba nadie desliza todavía: si esto
+   está congelado, la persona se aburre y se va antes de ver el primer video.
+   Por eso aquí la vida es sola: entra en cascada al abrir y sigue respirando. */
+.foto .clip img{animation:respira 11s ease-in-out infinite alternate}
+@keyframes respira{from{transform:scale(1)}to{transform:scale(1.12)}}
+
+@keyframes entra{from{opacity:0;transform:translateY(24px)}}
+@keyframes baja{from{transform:translateY(-100%)}}
+@keyframes asoma{from{opacity:0;transform:scale(.94)}}
+.cinta{animation:baja .6s var(--suave) backwards}
+.foto{animation:asoma .75s var(--suave) .06s backwards}
+h1{animation:entra .6s var(--suave) .2s backwards}
+.promesa{animation:entra .6s var(--suave) .3s backwards}
+.packs{animation:entra .6s var(--suave) .4s backwards}
+.etiqueta{animation:entra .6s var(--suave) .5s backwards}
+.nota{animation:entra .6s var(--suave) .68s backwards}
+
+/* ---------- Los 3 precios ---------- */
+.packs{position:relative;z-index:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.packs legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pack{position:relative;display:flex;flex-direction:column;align-items:center;border-radius:20px;padding:60px 4px 14px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s}
+.pack::before{content:"";position:absolute;z-index:-2;top:0;right:0;bottom:0;left:0;border-radius:20px;background:linear-gradient(#fffdf8,#fff6e6);box-shadow:0 5px 0 #dcc29b,0 14px 24px #7a4f1c26}
+/* El fondo verde se desliza por debajo hasta la tarjeta que escogen */
+.fondo{position:absolute;z-index:-1;top:0;left:0;bottom:0;width:calc((100% - 16px)/3);border-radius:20px;background:linear-gradient(#2d5f38,#17351f 62%);box-shadow:0 5px 0 #0c2013,0 18px 28px #17351f59;transform:translateX(calc(var(--x)*(100% + 8px)));transition:transform .42s cubic-bezier(.3,1.3,.45,1)}
+.pack.activo{color:var(--crema)}
+.pack input{position:absolute;z-index:1;opacity:0;top:0;left:0;width:100%;height:100%;cursor:pointer}
+.pack input:focus-visible~.lleva{text-decoration:underline}
+/* El masajeador se sale por arriba de la tarjeta */
+.cosas{position:absolute;left:3px;right:3px;top:-44px;height:96px;pointer-events:none;transform:scale(.9);transform-origin:50% 100%;transition:transform .5s var(--salta)}
+.pack.activo .cosas{transform:scale(1.13)}
+.pack:active .cosas{transform:scale(.97)}
+.salto,.flota{display:block;position:absolute;top:0;right:0;bottom:0;left:0}
+.cosas img{position:absolute;height:auto;bottom:0;animation:cae .62s var(--salta) backwards}
+.n1 img{width:86%;left:7%}
+.n2 img{width:58%;left:0;bottom:30px}
+.n2 img+img{width:74%;left:auto;right:0;bottom:0}
+.n3 img{width:50%;left:0;bottom:36px}
+.n3 img+img{left:auto;right:0}
+.n3 img+img+img{width:66%;left:17%;right:auto;bottom:0}
+.sombra{position:absolute;left:12%;right:12%;bottom:-6px;height:15px;background:radial-gradient(closest-side,#0a1a0e73,#0a1a0e00)}
+/* Los tres flotan siempre, para que la fila nunca se vea muerta. El escogido flota más rápido. */
+.pack .flota{animation:flota 3.8s ease-in-out 1.4s infinite alternate}
+.pack:nth-of-type(2) .flota{animation-delay:1.7s}
+.pack:nth-of-type(3) .flota{animation-delay:2s}
+.activo .salto{animation:salto .68s var(--suave)}
+.activo .flota{animation:flota 2.4s ease-in-out .7s infinite alternate}
+.activo .sombra{background:radial-gradient(closest-side,#000000a6,#00000000)}
+@keyframes cae{from{opacity:0;transform:translateY(-46px) scale(.55) rotate(-14deg)}}
+@keyframes salto{0%{transform:perspective(420px) translateY(0)}32%{transform:perspective(420px) translateY(-14px) rotateY(-30deg) rotate(-7deg)}62%{transform:perspective(420px) translateY(3px) rotateY(9deg) rotate(2deg) scale(1.04,.95)}100%{transform:perspective(420px) translateY(0)}}
+@keyframes flota{to{transform:translateY(-5px) rotate(-1.2deg)}}
+.lleva{font-size:14px;font-weight:700;line-height:1.2}
+.pack b{font-size:clamp(16px,4.9vw,25px);font-weight:800;letter-spacing:-.035em;line-height:1.35}
+.pack small{font-size:13px;line-height:1.3}
+/* El "Ahorras" da un pálpito cada rato: es lo que empuja a llevar 2 o 3 */
+.pack small span{display:inline-block;animation:palpito 1.5s ease-in-out 1.2s infinite}
+.pack:nth-of-type(3) small span{animation-delay:1.55s}
+/* Latido de corazón, de los que no paran */
+@keyframes palpito{0%,100%{transform:scale(1)}14%{transform:scale(1.17)}28%{transform:scale(1)}42%{transform:scale(1.11)}60%{transform:scale(1)}}
+/* Un brillo recorre la tarjeta escogida, una y otra vez */
+.fondo::after{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;background:linear-gradient(100deg,#fff0 42%,#ffffff33 50%,#fff0 58%);background-size:250% 100%;background-position:170% 0;animation:lustre 2.6s linear 1s infinite}
+
+/* ---------- La etiqueta es el formulario ---------- */
+.etiqueta{margin:24px 0 16px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 #dcc29b,0 18px 36px #7a4f1c2b;scroll-margin:16px}
+.etiqueta>header{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:74px;padding:14px 16px;border-bottom:2.5px solid var(--verde)}
+.etiqueta h2{font-size:20px;line-height:1.12}
+.barras{display:flex;gap:2px;width:92px;height:34px;flex:none}
+.barras i{flex:1 1 0px;background:#e7dcc8;transition:background .3s}
+.barras i.tinta{background:var(--verde)}
+.sello{flex:none;color:var(--tinta);border:3px solid var(--tinta);border-radius:9px;padding:7px 10px;font-weight:800;font-size:14px;line-height:1.1;white-space:nowrap;animation:sella .34s var(--suave)}
+.renglon{position:relative;scroll-margin-top:10px;border-bottom:1.5px solid var(--linea);transition:background .2s}
+.renglon:focus-within{background:#fdf5dc}
+.renglon label{position:absolute;left:16px;top:9px;white-space:nowrap;font-weight:700;font-size:13px;line-height:1.3;color:var(--gris);pointer-events:none}
+.renglon label em{font-style:normal;font-weight:500}
+.renglon .entrada{display:block;width:100%;height:66px;font-weight:700;font-size:18px;letter-spacing:-.01em;padding:24px 16px 4px}
+.renglon .junta{font-size:16px;letter-spacing:-.03em}
+.renglon .junta.mas{font-weight:600;letter-spacing:-.055em}
+.renglon .larga{min-height:66px;resize:none;overflow:hidden;line-height:1.35;padding:31px 16px 11px}
+.entrada::placeholder{font-weight:500;color:#77735f;opacity:1}
+.larga::placeholder{white-space:nowrap}
+.renglon .entrada:focus{outline:0;box-shadow:inset 0 -3px 0 var(--boton)}
+.renglon.mal .entrada{box-shadow:inset 0 -3px 0 var(--error)}
+.chulo{position:absolute;right:14px;top:8px;width:21px;height:21px;animation:brinca .4s var(--salta)}
+.chulo circle{fill:var(--boton)}
+.chulo path{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.aviso{color:var(--error);font-weight:700;font-size:14px;line-height:1.35;padding:7px 16px 10px}
+.aviso:empty{display:none}
+.aviso.centro{text-align:center;padding-top:14px}
+.lista{margin:8px;padding:6px;background:#fff;border:2px solid var(--boton);border-radius:14px}
+.lista li{padding:11px 10px;border-radius:9px;cursor:pointer;line-height:1.3;font-weight:700}
+.lista small{display:block;font-size:14px;font-weight:500;color:var(--gris)}
+.lista li[aria-selected=true]{background:var(--pared)}
+.etiqueta>footer{display:flex;justify-content:space-between;gap:12px;padding:13px 16px 15px;font-size:13px;font-weight:700;color:var(--gris)}
+.etiqueta>footer span{white-space:nowrap}
+.etiqueta>footer b{display:block;color:var(--verde);font-size:16px;line-height:1.5}
+.etiqueta>footer>span+span{text-align:right}
+.etiqueta>footer>span+span b{font-weight:800;font-size:25px;letter-spacing:-.03em;line-height:1.15}
+.total{animation:sube .22s}
+@keyframes sube{from{opacity:0;transform:translateY(6px)}}
+@keyframes brinca{from{transform:scale(0) rotate(-40deg)}}
+@keyframes sella{from{opacity:0;transform:scale(1.7) rotate(-9deg)}}
+
+/* El fondo del botón nunca se queda fijo: un degradado le pasa por dentro siempre */
+.pedir{position:relative;display:block;width:100%;min-height:64px;border-radius:99px;padding:10px 18px;background:linear-gradient(100deg,var(--boton) 0 34%,#569040 44%,var(--boton) 54% 100%);background-size:260% 100%;color:#fff;font-weight:800;font-size:20px;letter-spacing:-.015em;box-shadow:0 5px 0 #2a4a1c;transition:transform .12s,box-shadow .12s;animation:ondea 5s linear infinite}
+@keyframes ondea{from{background-position:150% 0}to{background-position:-110% 0}}
+.pedir:active{transform:translateY(4px);box-shadow:0 1px 0 #2a4a1c}
+.pedir[disabled]{opacity:.75;cursor:wait}
+.pedir.dorado{background:linear-gradient(100deg,var(--oro) 0 34%,#fff2c4 44%,var(--oro) 54% 100%);background-size:260% 100%;color:var(--verde);max-width:440px;box-shadow:0 5px 0 #b8923f}
+.pedir.dorado:active{box-shadow:0 1px 0 #b8923f}
+/* El botón nunca se queda quieto: un brillo lo cruza y un aro late hacia afuera */
+.pedir::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,#fff0 40%,#ffffff40 47%,#ffffff8c 50%,#ffffff40 53%,#fff0 60%);background-size:250% 100%;background-position:170% 0;animation:lustre 2.2s linear .8s infinite}
+.pedir::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:late 1.9s ease-out .8s infinite}
+.pedir.dorado::before{animation-name:late-oro}
+/* Sin pausas: apenas termina, vuelve a empezar */
+@keyframes lustre{from{background-position:170% 0}to{background-position:-70% 0}}
+@keyframes late{0%{box-shadow:0 0 0 0 #43702f66}70%,100%{box-shadow:0 0 0 14px #43702f00}}
+@keyframes late-oro{0%{box-shadow:0 0 0 0 #c9a9557d}70%,100%{box-shadow:0 0 0 14px #c9a95500}}
+.nota{font-size:13px;color:var(--gris);text-align:center;margin-top:20px;line-height:1.45}
+
+.listo{background:var(--verde);color:var(--crema);border-radius:22px;padding:24px 20px 26px;animation:llega .5s var(--salta)}
+.listo:focus{outline:0}
+.listo img{width:100%;height:210px;object-fit:cover;object-position:50% 60%;border-radius:16px;margin-bottom:20px}
+.listo h2{font-size:30px;margin-bottom:12px}
+.listo p+p{margin-top:10px}
+.listo a{display:block;text-align:center;text-decoration:none;background:var(--oro);color:var(--verde);font-weight:800;font-size:18px;border-radius:99px;padding:17px;margin-top:20px}
+.listo button{display:block;text-decoration:underline;min-height:44px;margin-top:8px}
+/* Notica de ayuda: el pedido ya quedó hecho, esto es solo por si algo salió mal */
+.listo .ayuda{margin-top:18px;padding-top:16px;border-top:1px solid #ffffff2e;font-size:13.5px;line-height:1.5;opacity:.85}
+.listo .ayuda a{display:inline;background:none;color:var(--oro);font:inherit;font-weight:800;padding:0;margin:0;border-radius:0;text-decoration:underline;white-space:nowrap}
+@keyframes llega{from{transform:translateY(34px) rotate(-3deg) scale(.95)}}
+
+/* ---------- La correa del masajeador ---------- */
+.correa{overflow:hidden;background:#c3a581;background-image:repeating-linear-gradient(90deg,#00000000 0 3px,#6d4c2a24 3px 4px),repeating-linear-gradient(0deg,#ffffff11 0 2px,#6d4c2a1c 2px 4px);border-top:4px solid #b39168;border-bottom:4px solid #b39168;padding:13px 0}
+.correa div{display:flex;width:-webkit-max-content;width:max-content;animation:corre 44s linear infinite}
+.correa p{display:flex;flex:none}
+.correa span{font-weight:800;font-size:21px;letter-spacing:-.02em;padding:0 20px;white-space:nowrap}
+@keyframes corre{to{transform:translateX(-50%)}}
+
+/* ---------- La probadita ---------- */
+.probadita{background:var(--oro);padding:52px 16px 60px;text-align:center}
+.probadita h2{font-size:clamp(42px,12vw,72px)}
+.probadita h2 i{display:block;font-size:.6em;line-height:1.25}
+.probadita h2 small{display:block;font-size:.42em;letter-spacing:-.01em;line-height:1.2;margin-top:9px}
+.caja{position:relative;height:0;padding-bottom:98%;max-width:520px;margin:28px auto 20px;border-radius:24px;overflow:hidden;background:#e2c49d}
+.mano{position:absolute;left:0;top:0;width:100%;transform:translateY(-23%);transform-origin:80% 50%}
+.mano img{width:100%;height:auto}
+.mano.amasa{animation:amasa 1.1s ease-in-out infinite}
+@keyframes amasa{0%,100%{transform:translateY(-23%)}25%{transform:translateY(-23%) scale(1.045) rotate(-1.4deg)}50%{transform:translateY(-23%) scale(1.01) rotate(.9deg)}75%{transform:translateY(-23%) scale(1.05) rotate(-1deg)}}
+.onda{position:absolute;width:15%;height:0;padding-bottom:15%;margin:-7.5% 0 0 -7.5%;border-radius:50%;box-shadow:inset 0 0 0 3px #fffaf0;opacity:0;transform:scale(.5)}
+.amasa .onda{animation:onda 1.1s ease-out infinite}
+@keyframes onda{0%{opacity:.95;transform:scale(.5)}100%{opacity:0;transform:scale(1.9)}}
+.sostener{position:relative;display:block;width:100%;max-width:520px;height:66px;margin:0 auto;border-radius:99px;overflow:hidden;background:var(--crema);font-size:19px;font-weight:800;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:0 5px 0 #c9a955;transition:transform .16s,box-shadow .16s}
+/* El botón también se aprieta al ritmo de la mano: así el iPhone, que no vibra, igual lo siente */
+.sostener.amasa{transform:translateY(4px);box-shadow:0 1px 0 #c9a955;animation:apreton 1.1s ease-in-out infinite}
+@keyframes apreton{0%,100%{transform:translateY(4px) scale(1)}25%{transform:translateY(4px) scale(.986)}50%{transform:translateY(4px) scale(1.005)}75%{transform:translateY(4px) scale(.989)}}
+.sostener.lista{animation:remate .55s var(--salta)}
+@keyframes remate{0%{transform:translateY(4px) scale(.99)}45%{transform:translateY(0) scale(1.03)}100%{transform:translateY(0) scale(1)}}
+.sostener span{display:flex;align-items:center;justify-content:center;height:100%}
+.sostener .lleno{position:absolute;top:0;left:0;width:100%;background:var(--verde);color:var(--oro);-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);transition:clip-path .3s}
+.sostener.amasa .lleno{clip-path:inset(0 0 0 0);transition:clip-path 2.6s linear}
+.sostener.lista .lleno{clip-path:inset(0 0 0 0)}
+
+/* ---------- Así se usa ---------- */
+.pila{display:grid;gap:20px;padding:52px 12px 60px}
+.tarjeta{border-radius:26px;padding:24px 12px 12px}
+.tarjeta h3{font-size:clamp(27px,8vw,38px);padding:0 8px 18px}
+.marco{position:relative;height:0;padding-bottom:108%;border-radius:18px;overflow:hidden;background:#e2c8a6}
+.marco .clip{position:absolute;top:0;left:0}
+.crema{background:var(--crema);box-shadow:0 6px 0 #dcc29b,0 20px 34px #7a4f1c2b}
+.oro{background:var(--oro);box-shadow:0 6px 0 #c9a955,0 20px 34px #7a4f1c2b}
+.verde{background:var(--boton);color:#fff;box-shadow:0 6px 0 #2a4a1c,0 20px 34px #7a4f1c2b}
+
+/* ---------- Cierre: el producto se sale del podio ---------- */
+.cierre{background:var(--verde);color:var(--crema);padding:1px 18px 56px}
+.podio{position:relative;height:216px;margin:104px 0 44px;border-radius:28px;background:linear-gradient(#f8e6ae,#eccb74);box-shadow:0 7px 0 #b8923f}
+.podio img{position:absolute;left:0;right:0;bottom:26px;width:82%;max-width:300px;height:auto;margin:0 auto;transform-origin:50% 100%}
+.podio .sombra{left:20%;right:20%;bottom:12px;height:28px;background:radial-gradient(closest-side,#3b2505a6,#3b250500)}
+.cierre h2{font-size:clamp(32px,4.4vw,46px)}
+.cierre dl{margin:22px 0 30px;display:grid;gap:20px}
+.cierre dt{font-weight:800;font-size:19px;color:var(--oro)}
+.cierre dd{margin-top:3px;max-width:46ch}
+.soporte{font-size:14px;margin-top:18px;text-align:center;line-height:1.5;color:#dfe6d7}
+.soporte a{color:var(--oro);font-weight:800;text-decoration:underline;white-space:nowrap}
+.credito{font-size:13px;margin-top:32px;color:#c4cdb8}
+
+/* ---------- Entradas al deslizar ---------- */
+[data-wao]{transition:opacity .5s,transform .85s var(--suave)}
+[data-wao="3d"]{transform-origin:50% 100%}
+.podio img{transition:transform .8s var(--salta) .18s}
+.espera{opacity:0;transform:translateY(38px)}
+.espera[data-wao="3d"]{transform:perspective(900px) translateY(90px) rotateX(-38deg) scale(.88)}
+.espera[data-wao=foto]{transform:perspective(900px) rotateY(-24deg) rotate(-3deg) scale(.84)}
+.espera[data-wao=podio]{transform:translateY(50px)}
+.podio.espera img{transform:translateY(64px) scale(.6) rotate(-9deg)}
+/* En celulares que lo permiten, la foto se mueve un poco dentro del marco mientras deslizan */
+@supports (animation-timeline:view()){
+  .marco .clip{height:114%;animation:desliza linear both;animation-timeline:view()}
+}
+@keyframes desliza{from{transform:translateY(-12%)}to{transform:translateY(0)}}
+
+/* ---------- Barra que acompaña: solo después del formulario ---------- */
+.fija{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;align-items:center;gap:16px;background:var(--crema);border-top:2px solid var(--linea);padding:9px 12px 13px 16px;padding-bottom:calc(13px + env(safe-area-inset-bottom,0px));transition:transform .25s,visibility .25s}
+.fija.fuera{transform:translateY(110%);visibility:hidden}
+/* Escondida no gasta batería: el brillo y el latido se congelan hasta que asome */
+.fija.fuera .pedir::before,.fija.fuera .pedir::after{animation-play-state:paused}
+.fija p{font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
+.fija b{display:block;font-size:21px;font-weight:800;letter-spacing:-.03em}
+.pedir.plano{flex:1;min-height:52px;width:auto;font-size:17px;border-radius:16px;box-shadow:0 4px 0 #2a4a1c}
+
+@media (max-width:359px){
+  .foto{height:38vh;height:38svh;min-height:200px}
+  .estampilla{width:80px;height:80px;right:10px;bottom:10px}
+  .estampilla small{font-size:10.5px;letter-spacing:.14em}
+  .estampilla b{font-size:17px}
+  .cinta span{font-size:12.5px;gap:11px;padding-right:11px}
+  .panel{padding-left:12px;padding-right:12px}
+  .pack{padding-left:2px;padding-right:2px}
+  .etiqueta h2{font-size:17px}
+  .etiqueta>header{gap:8px;padding-left:14px;padding-right:14px}
+  .barras{width:76px}
+  .renglon .junta.mas{font-size:14px;letter-spacing:-.05em}
+  .sello{font-size:12.5px;padding:7px 8px;border-width:2px}
+}
+@media (min-width:560px){
+  .nombre{margin-bottom:76px}
+  .pack{padding-top:82px}
+  .cosas{top:-58px;height:134px;left:14px;right:14px}
+  .n2 img,.n3 img,.n3 img+img{bottom:46px}
+  .n2 img+img,.n3 img+img+img{bottom:0}
+  .podio{height:250px}
+}
+@media (min-width:560px) and (max-width:999px){
+  .foto,.panel{width:100%;max-width:620px;margin-left:auto;margin-right:auto}
+  .pila,.cierre{padding-left:max(16px,calc(50vw - 294px));padding-right:max(16px,calc(50vw - 294px))}
+}
+@media (min-width:1000px){
+  .compra{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1320px;margin:auto}
+  .foto{height:calc(100vh - 48px);max-height:860px;margin:24px 0 24px 24px;border-radius:32px}
+  .estampilla{width:132px;height:132px;right:26px;bottom:26px}
+  .estampilla small{font-size:16px;margin-bottom:5px}
+  .estampilla b{font-size:29px}
+  .cinta{padding:13px 0}
+  .cinta span{font-size:15px;gap:17px;padding-right:17px}
+  .panel{padding:40px clamp(28px,5vw,72px) 72px;max-width:640px}
+  .packs{gap:12px}
+  .fondo{width:calc((100% - 24px)/3);transform:translateX(calc(var(--x)*(100% + 12px)))}
+  .probadita{display:grid;grid-template-columns:1fr 1fr;column-gap:64px;align-items:center;text-align:left;padding:72px max(24px,calc(50vw - 560px))}
+  .probadita h2{align-self:end;margin-bottom:30px;font-size:62px}
+  .caja{grid-column:2;grid-row:1/3;width:100%;margin:0;padding-bottom:100%}
+  .sostener{align-self:start;max-width:380px;margin:0}
+  .pila{grid-template-columns:repeat(3,minmax(0,1fr));padding:76px max(24px,calc(50vw - 560px))}
+  .tarjeta h3{font-size:28px;min-height:4em;min-height:calc(2.1em + 18px)}
+  .cierre{padding:72px max(24px,calc(50vw - 560px));display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+  .podio{height:330px;margin:110px 0 0}
+  .podio img{max-width:410px;bottom:40px}
+  .fija{justify-content:center}
+  .pedir.plano{flex:0 1 340px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

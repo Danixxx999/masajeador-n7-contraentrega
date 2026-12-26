@@ -1,0 +1,11 @@
+# Lo que se genera solo: no hace falta guardarlo
+node_modules/
+codigo-fuente/node_modules/
+codigo-fuente/dist/
+codigo-fuente/.ssr/
+*.zip
+
+# Basura del sistema
+Thumbs.db
+desktop.ini
+.DS_Store

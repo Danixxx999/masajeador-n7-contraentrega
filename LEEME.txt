@@ -1,0 +1,211 @@
+===========================================================
+  LANDING MASAJEADOR N7  —  MANUAL
+===========================================================
+
+  CÓMO VA TODO HASTA AHORA:
+
+   [HECHO]      Tabla de pedidos creada en Supabase
+   [HECHO]      Página conectada y probada: el pedido llega
+   [HECHO]      Candado puesto: nadie puede robar ni borrar
+   [HECHO]      Tu WhatsApp 319 341 8944 puesto como soporte
+   [HECHO]      Carpeta "subir" lista
+
+   [TE FALTA]   Paso 0: cambiar tu llave secreta de Supabase
+   [TE FALTA]   Paso 1: borrar las filas de prueba
+   [TE FALTA]   Paso 2: revisar los precios de 2 y 3 unidades
+   [TE FALTA]   Paso 3: subirla a Hostinger
+   [TE FALTA]   Paso 5: poner tu dominio en la vista previa
+
+===========================================================
+
+
+-----------------------------------------------------------
+PASO 0.  LO PRIMERO DE TODO (2 minutos, hazlo YA)
+-----------------------------------------------------------
+Tu LLAVE SECRETA de Supabase quedó mostrada en una captura de
+pantalla. Hay que cambiarla antes de que alguien la vea.
+
+  a. Entra a supabase.com y abre tu proyecto.
+  b. Abajo a la izquierda: Configuración > Claves API.
+  c. En "Llaves secretas", en los 3 puntitos (...) de la derecha:
+     Revocar / Rotar. Confirma.
+
+Listo. Esa llave NO se usa en ningún lado de esta página, así que
+no se daña nada. La página usa la llave PUBLICABLE, que es la que
+se puede mostrar sin riesgo.
+
+  REGLA DE ORO: la llave que empieza en  sb_secret_  no se le
+  manda a nadie, ni se pega en ningún archivo de la página. Es
+  como la clave de tu banco. La que empieza en  sb_publishable_
+  sí, esa es pública a propósito.
+
+
+-----------------------------------------------------------
+PASO 1.  CREAR LA TABLA DE PEDIDOS EN SUPABASE (5 minutos)
+-----------------------------------------------------------
+Esto es lo que hace que los pedidos te lleguen. Una sola vez.
+
+  a. Entra a supabase.com > tu proyecto "tienda de productos".
+  b. En el menú de la izquierda busca el ícono de SQL Editor
+     (dice "SQL" o "Editor SQL").
+  c. Dale a "New query" / "Nueva consulta".
+  d. Abre el archivo  supabase.sql  (está aquí mismo, al lado de
+     este LEEME) con el Bloc de notas.
+  e. Selecciona TODO (Ctrl+E o Ctrl+A), cópialo (Ctrl+C) y pégalo
+     en Supabase (Ctrl+V).
+  f. Dale al botón RUN (o Ctrl+Enter).
+  g. Debe decir "Success". Si dice error, mándame el error.
+
+  >> ¿DÓNDE VEO LOS PEDIDOS DESPUÉS?
+     Supabase > menú izquierdo > Table Editor > tabla "pedidos".
+     Ahí sale cada pedido en una fila: nombre, celular, ciudad,
+     dirección, cuántos lleva y cuánto te tiene que pagar.
+     La columna "estado" la cambias tú a mano: Por confirmar >
+     Despachado > Entregado. Y en "notas" escribes lo que quieras.
+
+  >> ¿POR QUÉ ESTO ES SEGURO?
+     Ese SQL le pone un candado a la tabla. La página web solo
+     puede METER pedidos. No puede leerlos, ni borrarlos, ni
+     cambiarlos. Aunque alguien saque la llave del código de la
+     página, no puede robarte la lista de clientes. Verlos solo
+     puedes tú, entrando con tu cuenta a supabase.com.
+
+
+  >> BORRA LA FILA DE PRUEBA
+     Ya probé que todo funcione mandando un pedido de mentiras.
+     En Table Editor > pedidos vas a ver una fila que dice
+     "PRUEBA BORRAR". Bórrala: clic derecho en la fila > Delete.
+
+
+-----------------------------------------------------------
+PASO 2.  TUS DATOS  (archivo:  subir/config.js )
+-----------------------------------------------------------
+Ábrelo con el Bloc de notas. Es el único archivo que tocas.
+
+  PRECIOS
+    Los 3 precios. El de 1 unidad es el del anuncio. Los de 2 y 3
+    son una propuesta: pon los tuyos. El "Ahorras" se calcula solo.
+
+  SUPABASE
+    Ya quedó puesto con tu proyecto. No lo toques.
+
+  WHATSAPP
+    Ya quedó puesto tu número: 319 341 8944
+    OJO con cómo funciona: el cliente NO tiene que escribirte. Su
+    pedido queda hecho y guardado apenas le da al botón, listo.
+    Tu número sale solo como una notica chiquita de soporte:
+       - Abajo en la página: "¿Dudas o algún problema? Escríbenos"
+       - Al terminar el pedido: "¿Algo quedó mal? Escríbenos"
+    Si te escriben, el mensaje ya viene con el número del pedido,
+    así sabes de cuál te hablan.
+    Para cambiarlo: 57 adelante, sin espacios ni guiones.
+
+  PIXEL  (opcional, para Meta/Facebook Ads)
+    Pon el ID:  pixel: '123456789'
+    Marca visita, inicio del formulario y compra.
+
+  OJO: cada texto va entre comillas simples ' ' y cada renglón
+  termina en coma, menos el último. No borres llaves { } ni
+  corchetes [ ].
+
+
+-----------------------------------------------------------
+PASO 3.  SUBIRLA A HOSTINGER
+-----------------------------------------------------------
+  a. Compra el plan más básico de Hostinger (Premium sirve de
+     sobra) y tu dominio.
+  b. Entra a hPanel > Archivos > Administrador de archivos.
+  c. Métete a la carpeta  public_html  y borra lo que venga por
+     defecto ahí adentro (suele haber un index.html de ejemplo).
+  d. Abre en tu computador la carpeta "subir" de este proyecto.
+     Selecciona TODO lo que hay ADENTRO (no la carpeta, lo de
+     adentro) y arrástralo a public_html.
+        - También va un archivo llamado .htaccess, que en algunos
+          computadores sale oculto. En el Administrador de
+          archivos de Hostinger activa "mostrar archivos ocultos"
+          y asegúrate de que subió. Ayuda a que cargue más rápido.
+        - Si te deja, es más fácil comprimir la carpeta "subir"
+          en .zip, subir el zip y usar "Extraer" en Hostinger.
+  e. Entra a tu dominio en el navegador. Debe salir la página.
+
+  IMPORTANTE: ábrela SIEMPRE desde el dominio. Si le das doble
+  clic al index.html en tu computador, NO carga completa y parece
+  dañada. No está dañada, es normal.
+
+
+-----------------------------------------------------------
+PASO 4.  LA PRUEBA DE FUEGO (no te la saltes)
+-----------------------------------------------------------
+  a. Entra a tu dominio desde el CELULAR.
+  b. Haz un pedido de mentiras, con tu nombre y tu celular de
+     verdad (dirección: cualquier cosa con números).
+  c. Dale a "Pedir".
+  d. Debe salir la pantalla verde de "¡Listo!".
+  e. Vete a Supabase > Table Editor > pedidos. Ahí debe estar tu
+     fila. Si está: YA QUEDÓ FUNCIONANDO TODO. 🎉
+  f. Borra esa fila de prueba (clic derecho en la fila > Delete).
+
+  SI NO APARECE LA FILA:
+     - Revisa que el PASO 1 haya dicho "Success".
+     - Revisa que en config.js la llave empiece en sb_publishable_
+       y esté completa, entre comillas.
+     - Abre la página en el computador, dale F12 > pestaña
+       "Console" y haz el pedido: ahí sale el error en rojo.
+       Mándamelo y lo arreglamos.
+
+
+-----------------------------------------------------------
+PASO 5.  QUE EL LINK SE VEA BONITO AL COMPARTIRLO
+-----------------------------------------------------------
+Cuando pegues tu link en WhatsApp, Facebook o Instagram, debe
+salir la foto del producto con el título. Si no, sale un
+cuadrito gris feo y la gente no le da clic.
+
+  a. Abre  codigo-fuente/index.html  con el Bloc de notas.
+  b. Busca (Ctrl+B)  TU-DOMINIO.com  y cámbialo por tu dominio
+     real. Sale 3 veces. Ejemplo: masajeadorn7.com
+  c. Guarda, y en codigo-fuente corre:  npm run build
+  d. Vuelve a subir la carpeta "subir" al hosting.
+  e. Compruébalo en:  developers.facebook.com/tools/debug
+     Pega tu link, dale "Depurar" y debe salir la foto.
+
+  OJO: si ya habías compartido el link antes de hacer esto,
+  Facebook y WhatsApp se guardan la versión vieja. En esa misma
+  página de Depurar dale a "Extraer de nuevo" para refrescarla.
+
+
+===========================================================
+  SI QUIERES CAMBIAR EL DISEÑO DESPUÉS
+===========================================================
+La carpeta "codigo-fuente" es la cocina. NO se sube al hosting.
+Para cambiar textos, colores o fotos:
+
+   1. Abre una terminal dentro de codigo-fuente
+   2. npm install        (solo la primera vez)
+   3. npm run dev        (para ir viendo los cambios en vivo)
+   4. npm run build      (deja la carpeta "subir" lista otra vez)
+
+El paso 4 actualiza "subir" solito. Después vuelves a subir esa
+carpeta a Hostinger y listo.
+
+Los textos están en  codigo-fuente/src/App.tsx
+Los colores y tamaños en  codigo-fuente/src/styles.css
+Las fotos y videos en  codigo-fuente/public/media/
+
+
+===========================================================
+  NOTAS SUELTAS
+===========================================================
+- Si cambias solo los PRECIOS, no necesitas hacer build: editas
+  subir/config.js y lo vuelves a subir. Nada más.
+
+- El archivo  pedidos.gs  es de otra opción vieja (Google Sheets).
+  No lo necesitas si usas Supabase. Lo dejé por si algún día lo
+  quieres: se activa llenando  hoja: ''  en config.js.
+
+- Si NO llenas ni Supabase ni WhatsApp, la página funciona pero
+  en "modo prueba": el pedido no se guarda en ninguna parte y te
+  lo avisa en pantalla.
+
+- Supabase gratis te aguanta de sobra para empezar (miles de
+  pedidos). No te va a cobrar nada por este uso.

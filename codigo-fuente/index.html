@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<title>Masajeador N7 — Envío gratis y pagas al recibir</title>
+<!--vista--><meta name="claude:search" content="Landing page de un solo producto para vender el Masajeador N7 con pago al recibir en Colombia. La persona escoge 1, 2 o 3 unidades, llena la etiqueta de envío con nombre, celular, ciudad y dirección, y hace el pedido. Tonos madera y verde, video del producto en uso y una prueba táctil del masaje. También: página de ventas, formulario contraentrega, COD landing."><!--/vista-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Masajeador N7 para cuello y hombros. Pago contraentrega: pagas en tu casa cuando lo recibas. Envío gratis a toda Colombia.">
+<meta name="theme-color" content="#17351f">
+<link rel="icon" href="./icono.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="./media/hero.jpg" fetchpriority="high">
+
+<!-- ===================================================================
+     VISTA PREVIA AL COMPARTIR EL LINK (WhatsApp, Facebook, Instagram)
+     Sin esto, cuando pegues tu link sale un cuadrito gris feo y vendes menos.
+     >>> CAMBIA  TU-DOMINIO.com  POR TU DOMINIO REAL (3 veces, aquí abajo)
+     Después revisa que quedó bien en:  developers.facebook.com/tools/debug
+     =================================================================== -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:site_name" content="Masajeador N7">
+<meta property="og:title" content="Masajeador N7 — Envío gratis y pagas al recibir">
+<meta property="og:description" content="Unas manos que te amasan el cuello y los hombros cuando quieras. Hoy no pagas nada: pagas en tu casa cuando te llegue.">
+<meta property="og:image" content="https://TU-DOMINIO.com/media/hero.jpg">
+<meta property="og:image:alt" content="Mujer con el Masajeador N7 puesto en el cuello">
+<meta property="og:url" content="https://TU-DOMINIO.com/">
+<link rel="canonical" href="https://TU-DOMINIO.com/">
+<meta name="twitter:card" content="summary_large_image">
+<!--estilos-->
+</head>
+<body>
+<div id="root"><!--app--></div>
+<script src="./config.js"></script>
+<script>
+/* Si cambias los precios en config.js, aquí se ponen antes de que nadie los vea */
+{
+  const $ = n => '$' + String(n).replace(/\B(?=(\d{3})+$)/g, '.'), p = window.CONFIG.packs;
+  p.forEach((x, i) => {
+    const a = document.querySelector('[data-precio="' + i + '"]'), b = document.querySelector('[data-ahorro="' + i + '"]');
+    if (a) a.textContent = $(x.precio);
+    if (b) b.textContent = $(p[0].precio * x.cantidad - x.precio);
+  });
+}
+</script>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
