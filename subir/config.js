@@ -16,6 +16,6 @@ window.CONFIG = {
   // Solo sale como notica de soporte ("¿algún problema? escríbenos"). El pedido
   // NO depende de esto: queda hecho apenas el cliente le da al botón.
   whatsapp: '573193418944',
-  pixel: '',     // ID de tu pixel de Meta
+  pixel: '1177379665031938',     // ID de tu pixel de Meta
   hoja: ''       // Opcional: Google Sheets, por si algún día lo quieres en vez de Supabase
 };

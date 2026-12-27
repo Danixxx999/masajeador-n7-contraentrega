@@ -4,10 +4,13 @@
 @font-face{font-family:Mientras;src:local("Roboto"),local("Arial");size-adjust:112%}
 
 /* Mismos colores del anuncio: madera, crema, verde del producto y el dorado de "Paga al recibir" */
-:root{color-scheme:light;--pared:#f1dfc7;--crema:#fffaf0;--verde:#17351f;--boton:#43702f;--oro:#f3d98f;--gris:#5d5a48;--linea:#e4d3b8;--error:#a3260f;--tinta:#b4461c;--salta:cubic-bezier(.3,1.7,.45,1);--suave:cubic-bezier(.2,.85,.25,1)}
+:root{color-scheme:light;--pared:#f1dfc7;--crema:#fffaf0;--verde:#17351f;--boton:#43702f;--oro:#f3d98f;--gris:#5d5a48;--linea:#e4d3b8;--error:#a3260f;--tinta:#b4461c;--salta:cubic-bezier(.3,1.7,.45,1);--suave:cubic-bezier(.2,.85,.25,1);
+  /* Toda sombra de esta página es café tibia, nunca gris: así la madera se siente madera */
+  --papel:#fffdf8;--hueso:#e0c69f;--humo:#6b451a}
 *,*::before,*::after{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{background:var(--pared);color:var(--verde);font:500 16px/1.5 Montserrat,Mientras,system-ui,sans-serif}
+/* El fondo no es un color plano: hay una luz tibia arriba que se va apagando al bajar */
+body{background:var(--pared);background-image:radial-gradient(128% 58% at 50% 0,#fff8ea 0,#f7e8d2 40%,#eeddc0 100%);background-repeat:no-repeat;color:var(--verde);font:500 16px/1.5 Montserrat,Mientras,system-ui,sans-serif}
 #root{overflow:hidden}
 ul{list-style:none}
 fieldset{border:0}
@@ -29,11 +32,18 @@ i{font-family:Lora,Georgia,serif;font-weight:600;letter-spacing:-.01em}
 .compra{display:grid}
 .clip{position:relative;width:100%;height:100%;overflow:hidden}
 .clip img,.clip video{width:100%;height:100%;object-fit:cover;object-position:var(--foco,50% 50%)}
-.clip video{position:absolute;top:0;left:0;opacity:0;transition:opacity .35s}
+.clip video{position:absolute;top:0;left:0;opacity:0;transition:opacity .45s}
 .clip video.corre{opacity:1}
-.foto{position:relative;--foco:50% 60%;height:43vh;height:43svh;min-height:230px;max-height:440px;margin:10px 10px 0;border-radius:24px;overflow:hidden;background:#e2c8a6}
+/* ---------- La primera foto: de borde a borde, como una portada ----------
+   Antes era un rectangulito con margen flotando en el beige, y eso es justo lo que
+   hace que una página parezca un documento. A sangre llena, con la hoja crema
+   montada encima, se ve como una app de verdad. */
+.foto{position:relative;--foco:50% 56%;height:58vh;height:58svh;min-height:330px;max-height:560px;margin:0;border-radius:0 0 34px 34px;overflow:hidden;background:#e2c8a6;box-shadow:0 16px 34px -18px #6b451a8c}
+/* Una viñeta suave: oscurece apenas las esquinas y la foto deja de verse plana */
+.foto::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:radial-gradient(118% 86% at 50% 34%,#2a160600 46%,#2a16062e 100%)}
 /* El sello dorado: lo primero que grita "hoy no sacas un peso" */
-.estampilla{position:absolute;z-index:2;right:13px;bottom:13px;display:grid;place-content:center;width:94px;height:94px;border-radius:50%;background:var(--oro);color:var(--verde);box-shadow:0 0 0 3px var(--oro),0 0 0 6px var(--verde),0 10px 24px #17351f5e;transform:rotate(-9deg);text-align:center;font-weight:800;line-height:1;text-transform:uppercase;
+/* A la izquierda: a la derecha quedaba justo encima del masajeador y lo tapaba */
+.estampilla{position:absolute;z-index:2;left:15px;bottom:46px;display:grid;place-content:center;width:94px;height:94px;border-radius:50%;background:var(--oro);color:var(--verde);box-shadow:0 0 0 3px var(--oro),0 0 0 6px var(--verde),0 10px 24px #17351f5e;transform:rotate(-9deg);text-align:center;font-weight:800;line-height:1;text-transform:uppercase;
   /* Cae como un sello de verdad y después brinca cada rato para que nadie se lo pierda */
   animation:sello-cae .72s var(--salta) .5s backwards,sello-salta 1.9s ease-in-out 1.2s infinite}
 @keyframes sello-cae{0%{opacity:0;transform:rotate(14deg) scale(2.3)}55%{opacity:1}100%{opacity:1;transform:rotate(-9deg) scale(1)}}
@@ -46,10 +56,25 @@ i{font-family:Lora,Georgia,serif;font-weight:600;letter-spacing:-.01em}
 .estampilla::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(100deg,#fff0 38%,#ffffffb3 49%,#ffffffd9 51%,#ffffffb3 53%,#fff0 64%);background-size:260% 100%;background-position:165% 0;animation:lustre 1.9s linear 1.2s infinite}
 .estampilla small{display:block;font-size:12px;letter-spacing:.17em;margin:0 0 3px 2px}
 .estampilla b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
-.panel{padding:16px 16px 44px}
-.nombre{display:grid;gap:12px;margin-bottom:58px}
-h1{font-size:clamp(32px,10vw,56px);white-space:nowrap}
-.promesa{font-size:clamp(15.5px,4.2vw,18px);line-height:1.5;max-width:36ch;color:#2c4b31}
+/* La hoja crema se monta sobre la foto, como la tarjeta de una app */
+.panel{position:relative;z-index:3;margin-top:-28px;border-radius:30px 30px 0 0;padding:26px 18px 48px;background:linear-gradient(#fffdf8 0,#fdf6e8 160px,#f6e7cf 480px,#f1dfc700 760px);box-shadow:0 -14px 32px -16px #6b451a52}
+.nombre{display:grid;gap:13px;margin-bottom:54px}
+h1{font-size:clamp(34px,10.5vw,58px);white-space:nowrap}
+.promesa{font-size:clamp(16px,4.3vw,18px);line-height:1.52;max-width:36ch;color:#2c4b31}
+
+/* ---------- Las tres razones, en fila, con su medallita ---------- */
+.sellos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:5px}
+.sellos li{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;padding:13px 5px 12px;border-radius:17px;background:linear-gradient(#fffefa,#fff4e2);box-shadow:0 2px 0 var(--hueso),0 10px 20px -10px #6b451a7a,inset 0 1px 0 #fff;animation:entra .55s var(--suave) backwards}
+.sellos li:nth-child(2){animation-delay:.42s}
+.sellos li:nth-child(3){animation-delay:.5s}
+.sellos li:first-child{animation-delay:.34s}
+.sellos .icono{display:grid;place-content:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(#36733f,#17351f);box-shadow:0 4px 8px -3px #17351fab,inset 0 1px 0 #ffffff3d}
+.sellos svg{width:21px;height:21px}
+.sellos .trazo{fill:none;stroke:var(--oro);stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.sellos circle{fill:var(--oro)}
+/* Dos renglones de alto fijo: así las tres letritas de abajo quedan a la misma altura */
+.sellos b{display:grid;align-content:center;min-height:2.3em;font-size:12.5px;font-weight:800;line-height:1.14;letter-spacing:-.025em}
+.sellos small{font-size:10.5px;font-weight:600;line-height:1.26;color:var(--gris)}
 .promesa i{font-size:1.05em}
 /* El resaltador dorado se pinta solo, como si alguien lo subrayara al llegar */
 .promesa b{font-weight:800;color:var(--verde);background:linear-gradient(var(--oro),var(--oro)) no-repeat 0 100%/100% .42em;animation:subraya .55s var(--suave) 1s backwards}
@@ -77,9 +102,13 @@ h1{animation:entra .6s var(--suave) .2s backwards}
 .packs{position:relative;z-index:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .packs legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .pack{position:relative;display:flex;flex-direction:column;align-items:center;border-radius:20px;padding:60px 4px 14px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s}
-.pack::before{content:"";position:absolute;z-index:-2;top:0;right:0;bottom:0;left:0;border-radius:20px;background:linear-gradient(#fffdf8,#fff6e6);box-shadow:0 5px 0 #dcc29b,0 14px 24px #7a4f1c26}
+.pack::before{content:"";position:absolute;z-index:-2;top:0;right:0;bottom:0;left:0;border-radius:20px;background:linear-gradient(#fffefa,#fff3df);box-shadow:0 4px 0 var(--hueso),0 16px 26px -10px #6b451a5c,inset 0 1px 0 #fff}
 /* El fondo verde se desliza por debajo hasta la tarjeta que escogen */
-.fondo{position:absolute;z-index:-1;top:0;left:0;bottom:0;width:calc((100% - 16px)/3);border-radius:20px;background:linear-gradient(#2d5f38,#17351f 62%);box-shadow:0 5px 0 #0c2013,0 18px 28px #17351f59;transform:translateX(calc(var(--x)*(100% + 8px)));transition:transform .42s cubic-bezier(.3,1.3,.45,1)}
+.fondo{position:absolute;z-index:-1;top:0;left:0;bottom:0;width:calc((100% - 16px)/3);border-radius:20px;background:linear-gradient(#36733f,#15301d 68%);box-shadow:0 4px 0 #0b1c11,0 20px 30px -10px #17351f8c,inset 0 1px 0 #ffffff33;transform:translateX(calc(var(--x)*(100% + 8px)));transition:transform .42s cubic-bezier(.3,1.3,.45,1)}
+/* La cintita del medio: la mayoría se lleva dos, y verlo escrito ayuda a decidirse */
+.favorito{position:absolute;z-index:3;bottom:-10px;left:50%;padding:4px 10px 5px;border-radius:99px;white-space:nowrap;font-size:10px;font-weight:800;letter-spacing:.055em;text-transform:uppercase;color:#50310a;background:linear-gradient(#fff0c6,#eecb74);box-shadow:0 4px 9px -3px #6b451aa6,inset 0 1px 0 #fffaea;transform:translateX(-50%) rotate(-2deg);animation:guina 2.8s ease-in-out 1.8s infinite}
+/* Lleva el translateX adentro: si no, el latido le borraría el centrado */
+@keyframes guina{0%,100%{transform:translateX(-50%) rotate(-2deg) scale(1)}12%{transform:translateX(-50%) rotate(-2deg) scale(1.09)}24%{transform:translateX(-50%) rotate(-2deg) scale(1)}36%{transform:translateX(-50%) rotate(-2deg) scale(1.05)}50%{transform:translateX(-50%) rotate(-2deg) scale(1)}}
 .pack.activo{color:var(--crema)}
 .pack input{position:absolute;z-index:1;opacity:0;top:0;left:0;width:100%;height:100%;cursor:pointer}
 .pack input:focus-visible~.lleva{text-decoration:underline}
@@ -118,36 +147,41 @@ h1{animation:entra .6s var(--suave) .2s backwards}
 .fondo::after{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;background:linear-gradient(100deg,#fff0 42%,#ffffff33 50%,#fff0 58%);background-size:250% 100%;background-position:170% 0;animation:lustre 2.6s linear 1s infinite}
 
 /* ---------- La etiqueta es el formulario ---------- */
-.etiqueta{margin:24px 0 16px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 #dcc29b,0 18px 36px #7a4f1c2b;scroll-margin:16px}
-.etiqueta>header{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:74px;padding:14px 16px;border-bottom:2.5px solid var(--verde)}
+.etiqueta{position:relative;margin:30px 0 16px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 3px 0 var(--hueso),0 26px 48px -20px #6b451a8c,0 0 0 1px #6b451a14;scroll-margin:16px}
+.etiqueta>header{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:76px;padding:15px 16px;background:linear-gradient(#fffdf6,#fcf2df);border-bottom:2.5px solid var(--verde)}
+/* La perforación de una etiqueta de verdad, justo debajo del encabezado */
+.etiqueta>header::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;background:radial-gradient(circle at 5px 0,#fff 2.6px,#fff0 3px) repeat-x 0 0/10px 7px}
 .etiqueta h2{font-size:20px;line-height:1.12}
 .barras{display:flex;gap:2px;width:92px;height:34px;flex:none}
 .barras i{flex:1 1 0px;background:#e7dcc8;transition:background .3s}
 .barras i.tinta{background:var(--verde)}
 .sello{flex:none;color:var(--tinta);border:3px solid var(--tinta);border-radius:9px;padding:7px 10px;font-weight:800;font-size:14px;line-height:1.1;white-space:nowrap;animation:sella .34s var(--suave)}
-.renglon{position:relative;scroll-margin-top:10px;border-bottom:1.5px solid var(--linea);transition:background .2s}
-.renglon:focus-within{background:#fdf5dc}
-.renglon label{position:absolute;left:16px;top:9px;white-space:nowrap;font-weight:700;font-size:13px;line-height:1.3;color:var(--gris);pointer-events:none}
+/* Cada dato va en su propia casilla redondeada, no en renglones subrayados:
+   eso es lo que hacía que el formulario pareciera una planilla de oficina */
+.renglon{position:relative;margin:11px 12px;border-radius:16px;border:1.6px solid #ebdcc2;background:#fdf8ee;scroll-margin-top:14px;transition:background .18s,border-color .18s,box-shadow .18s}
+.renglon:focus-within{background:#fff;border-color:var(--boton);box-shadow:0 0 0 4px #43702f24}
+.renglon.mal{border-color:var(--error);background:#fdf2ef}
+.renglon.mal:focus-within{box-shadow:0 0 0 4px #a3260f24}
+.renglon label{position:absolute;left:15px;top:9px;white-space:nowrap;font-weight:700;font-size:12.5px;line-height:1.3;color:var(--gris);pointer-events:none}
 .renglon label em{font-style:normal;font-weight:500}
-.renglon .entrada{display:block;width:100%;height:66px;font-weight:700;font-size:18px;letter-spacing:-.01em;padding:24px 16px 4px}
+.renglon .entrada{display:block;width:100%;height:62px;border-radius:16px;font-weight:700;font-size:18px;letter-spacing:-.01em;padding:25px 15px 5px}
 .renglon .junta{font-size:16px;letter-spacing:-.03em}
 .renglon .junta.mas{font-weight:600;letter-spacing:-.055em}
-.renglon .larga{min-height:66px;resize:none;overflow:hidden;line-height:1.35;padding:31px 16px 11px}
-.entrada::placeholder{font-weight:500;color:#77735f;opacity:1}
+.renglon .larga{min-height:62px;resize:none;overflow:hidden;line-height:1.35;padding:30px 15px 12px}
+.entrada::placeholder{font-weight:500;color:#8b8571;opacity:1}
 .larga::placeholder{white-space:nowrap}
-.renglon .entrada:focus{outline:0;box-shadow:inset 0 -3px 0 var(--boton)}
-.renglon.mal .entrada{box-shadow:inset 0 -3px 0 var(--error)}
-.chulo{position:absolute;right:14px;top:8px;width:21px;height:21px;animation:brinca .4s var(--salta)}
+.renglon .entrada:focus{outline:0}
+.chulo{position:absolute;right:12px;top:10px;width:21px;height:21px;animation:brinca .4s var(--salta)}
 .chulo circle{fill:var(--boton)}
 .chulo path{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-.aviso{color:var(--error);font-weight:700;font-size:14px;line-height:1.35;padding:7px 16px 10px}
+.aviso{color:var(--error);font-weight:700;font-size:13.5px;line-height:1.35;padding:0 15px 11px}
 .aviso:empty{display:none}
-.aviso.centro{text-align:center;padding-top:14px}
-.lista{margin:8px;padding:6px;background:#fff;border:2px solid var(--boton);border-radius:14px}
+.aviso.centro{text-align:center;padding:14px 16px 0}
+.lista{margin:0 8px 8px;padding:6px;background:#fff;border:2px solid var(--boton);border-radius:14px;box-shadow:0 14px 26px -12px #6b451a8c}
 .lista li{padding:11px 10px;border-radius:9px;cursor:pointer;line-height:1.3;font-weight:700}
 .lista small{display:block;font-size:14px;font-weight:500;color:var(--gris)}
 .lista li[aria-selected=true]{background:var(--pared)}
-.etiqueta>footer{display:flex;justify-content:space-between;gap:12px;padding:13px 16px 15px;font-size:13px;font-weight:700;color:var(--gris)}
+.etiqueta>footer{display:flex;justify-content:space-between;gap:12px;margin-top:4px;padding:14px 16px 16px;background:linear-gradient(#fdf8ee,#f8eedb);border-top:1.5px dashed #d8c3a0;font-size:13px;font-weight:700;color:var(--gris)}
 .etiqueta>footer span{white-space:nowrap}
 .etiqueta>footer b{display:block;color:var(--verde);font-size:16px;line-height:1.5}
 .etiqueta>footer>span+span{text-align:right}
@@ -158,12 +192,12 @@ h1{animation:entra .6s var(--suave) .2s backwards}
 @keyframes sella{from{opacity:0;transform:scale(1.7) rotate(-9deg)}}
 
 /* El fondo del botón nunca se queda fijo: un degradado le pasa por dentro siempre */
-.pedir{position:relative;display:block;width:100%;min-height:64px;border-radius:99px;padding:10px 18px;background:linear-gradient(100deg,var(--boton) 0 34%,#569040 44%,var(--boton) 54% 100%);background-size:260% 100%;color:#fff;font-weight:800;font-size:20px;letter-spacing:-.015em;box-shadow:0 5px 0 #2a4a1c;transition:transform .12s,box-shadow .12s;animation:ondea 5s linear infinite}
+.pedir{position:relative;display:block;width:100%;min-height:66px;border-radius:99px;padding:10px 18px;background:linear-gradient(100deg,var(--boton) 0 34%,#5c9845 44%,var(--boton) 54% 100%);background-size:260% 100%;color:#fff;font-weight:800;font-size:20px;letter-spacing:-.015em;box-shadow:0 5px 0 #2a4a1c,0 18px 30px -12px #2a4a1cc4;transition:transform .12s,box-shadow .12s;animation:ondea 5s linear infinite}
 @keyframes ondea{from{background-position:150% 0}to{background-position:-110% 0}}
-.pedir:active{transform:translateY(4px);box-shadow:0 1px 0 #2a4a1c}
+.pedir:active{transform:translateY(4px);box-shadow:0 1px 0 #2a4a1c,0 8px 16px -10px #2a4a1cc4}
 .pedir[disabled]{opacity:.75;cursor:wait}
-.pedir.dorado{background:linear-gradient(100deg,var(--oro) 0 34%,#fff2c4 44%,var(--oro) 54% 100%);background-size:260% 100%;color:var(--verde);max-width:440px;box-shadow:0 5px 0 #b8923f}
-.pedir.dorado:active{box-shadow:0 1px 0 #b8923f}
+.pedir.dorado{background:linear-gradient(100deg,var(--oro) 0 34%,#fff4ce 44%,var(--oro) 54% 100%);background-size:260% 100%;color:var(--verde);max-width:440px;box-shadow:0 5px 0 #b8923f,0 18px 30px -12px #8a650099}
+.pedir.dorado:active{box-shadow:0 1px 0 #b8923f,0 8px 16px -10px #8a650099}
 /* El botón nunca se queda quieto: un brillo lo cruza y un aro late hacia afuera */
 .pedir::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,#fff0 40%,#ffffff40 47%,#ffffff8c 50%,#ffffff40 53%,#fff0 60%);background-size:250% 100%;background-position:170% 0;animation:lustre 2.2s linear .8s infinite}
 .pedir::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:late 1.9s ease-out .8s infinite}
@@ -193,8 +227,10 @@ h1{animation:entra .6s var(--suave) .2s backwards}
 .correa span{font-weight:800;font-size:21px;letter-spacing:-.02em;padding:0 20px;white-space:nowrap}
 @keyframes corre{to{transform:translateX(-50%)}}
 
-/* ---------- La probadita ---------- */
-.probadita{background:var(--oro);padding:52px 16px 60px;text-align:center}
+/* ---------- La probadita ----------
+   De aquí para abajo las secciones van montadas una sobre otra, como hojas
+   apiladas. Eso le da fondo a la página: sin esto son franjas de color pegadas. */
+.probadita{position:relative;z-index:1;border-radius:38px 38px 0 0;background:var(--oro);background-image:radial-gradient(122% 78% at 50% 0,#fbead9,#f3d98f 54%,#e9c86d);padding:54px 16px 72px;text-align:center}
 .probadita h2{font-size:clamp(42px,12vw,72px)}
 .probadita h2 i{display:block;font-size:.6em;line-height:1.25}
 .probadita h2 small{display:block;font-size:.42em;letter-spacing:-.01em;line-height:1.2;margin-top:9px}
@@ -218,24 +254,29 @@ h1{animation:entra .6s var(--suave) .2s backwards}
 .sostener.lista .lleno{clip-path:inset(0 0 0 0)}
 
 /* ---------- Así se usa ---------- */
-.pila{display:grid;gap:20px;padding:52px 12px 60px}
+.pila{position:relative;z-index:2;margin-top:-30px;border-radius:38px 38px 0 0;background:linear-gradient(#fdf4e4,#f3e3cd 320px,#efdcc0);display:grid;gap:20px;padding:56px 12px 64px;box-shadow:0 -12px 28px -16px #6b451a66}
 .tarjeta{border-radius:26px;padding:24px 12px 12px}
 .tarjeta h3{font-size:clamp(27px,8vw,38px);padding:0 8px 18px}
-.marco{position:relative;height:0;padding-bottom:108%;border-radius:18px;overflow:hidden;background:#e2c8a6}
+.marco{position:relative;height:0;padding-bottom:108%;border-radius:18px;overflow:hidden;background:#e2c8a6;box-shadow:inset 0 0 0 1px #0000001a,inset 0 14px 26px -18px #2a1606}
 .marco .clip{position:absolute;top:0;left:0}
-.crema{background:var(--crema);box-shadow:0 6px 0 #dcc29b,0 20px 34px #7a4f1c2b}
-.oro{background:var(--oro);box-shadow:0 6px 0 #c9a955,0 20px 34px #7a4f1c2b}
-.verde{background:var(--boton);color:#fff;box-shadow:0 6px 0 #2a4a1c,0 20px 34px #7a4f1c2b}
+/* Si el celular no deja arrancar el video, la foto igual respira: nunca un cuadro muerto */
+.marco .clip img{animation:respira 15s ease-in-out infinite alternate}
+.clip.vivo img{animation:none}
+.crema{background:linear-gradient(#fffefa,#fff2dd);box-shadow:0 5px 0 var(--hueso),0 26px 42px -18px #6b451a8c}
+.oro{background:linear-gradient(#fbeab4,#eecc76);box-shadow:0 5px 0 #c9a955,0 26px 42px -18px #6b451a8c}
+.verde{background:linear-gradient(#4c8336,#2e5521);color:#fff;box-shadow:0 5px 0 #24401a,0 26px 42px -18px #17351fbf}
 
 /* ---------- Cierre: el producto se sale del podio ---------- */
-.cierre{background:var(--verde);color:var(--crema);padding:1px 18px 56px}
+.cierre{position:relative;z-index:3;margin-top:-30px;border-radius:38px 38px 0 0;background:var(--verde);background-image:radial-gradient(120% 70% at 50% 0,#22492b,#17351f 58%,#102718);color:var(--crema);padding:1px 18px 60px;box-shadow:0 -12px 30px -14px #17351f8c}
 .podio{position:relative;height:216px;margin:104px 0 44px;border-radius:28px;background:linear-gradient(#f8e6ae,#eccb74);box-shadow:0 7px 0 #b8923f}
 .podio img{position:absolute;left:0;right:0;bottom:26px;width:82%;max-width:300px;height:auto;margin:0 auto;transform-origin:50% 100%}
 .podio .sombra{left:20%;right:20%;bottom:12px;height:28px;background:radial-gradient(closest-side,#3b2505a6,#3b250500)}
 .cierre h2{font-size:clamp(32px,4.4vw,46px)}
-.cierre dl{margin:22px 0 30px;display:grid;gap:20px}
-.cierre dt{font-weight:800;font-size:19px;color:var(--oro)}
-.cierre dd{margin-top:3px;max-width:46ch}
+/* Cada pregunta en su tarjetica: se lee mucho mejor que un bloque corrido de texto */
+.cierre dl{margin:24px 0 32px;display:grid;gap:11px}
+.cierre dl>div{border-radius:18px;padding:16px 18px 17px;background:#ffffff0f;box-shadow:inset 0 0 0 1px #ffffff21,inset 0 1px 0 #ffffff2e}
+.cierre dt{font-weight:800;font-size:17.5px;line-height:1.25;color:var(--oro);letter-spacing:-.015em}
+.cierre dd{margin-top:6px;max-width:46ch;font-size:14.5px;line-height:1.55;color:#dfe8d6}
 .soporte{font-size:14px;margin-top:18px;text-align:center;line-height:1.5;color:#dfe6d7}
 .soporte a{color:var(--oro);font-weight:800;text-decoration:underline;white-space:nowrap}
 .credito{font-size:13px;margin-top:32px;color:#c4cdb8}
@@ -256,8 +297,9 @@ h1{animation:entra .6s var(--suave) .2s backwards}
 @keyframes desliza{from{transform:translateY(-12%)}to{transform:translateY(0)}}
 
 /* ---------- Barra que acompaña: solo después del formulario ---------- */
-.fija{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;align-items:center;gap:16px;background:var(--crema);border-top:2px solid var(--linea);padding:9px 12px 13px 16px;padding-bottom:calc(13px + env(safe-area-inset-bottom,0px));transition:transform .25s,visibility .25s}
-.fija.fuera{transform:translateY(110%);visibility:hidden}
+/* Ya no es una franja pegada al borde: es una pastilla que flota sobre la página */
+.fija{position:fixed;z-index:30;left:10px;right:10px;bottom:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:14px;border-radius:21px;background:#fffaf0e6;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 2px 0 #ffffffb3 inset,0 0 0 1px #6b451a2e,0 14px 34px -10px #6b451a9e;padding:9px 10px 9px 16px;transition:transform .28s var(--suave),opacity .28s,visibility .28s}
+.fija.fuera{transform:translateY(calc(100% + 18px));opacity:0;visibility:hidden}
 /* Escondida no gasta batería: el brillo y el latido se congelan hasta que asome */
 .fija.fuera .pedir::before,.fija.fuera .pedir::after{animation-play-state:paused}
 .fija p{font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
@@ -265,8 +307,16 @@ h1{animation:entra .6s var(--suave) .2s backwards}
 .pedir.plano{flex:1;min-height:52px;width:auto;font-size:17px;border-radius:16px;box-shadow:0 4px 0 #2a4a1c}
 
 @media (max-width:359px){
-  .foto{height:38vh;height:38svh;min-height:200px}
-  .estampilla{width:80px;height:80px;right:10px;bottom:10px}
+  .foto{height:52vh;height:52svh;min-height:290px}
+  .estampilla{width:80px;height:80px;left:11px;bottom:42px}
+  .sellos li{padding:11px 3px 10px;border-radius:14px;gap:5px}
+  .sellos .icono{width:31px;height:31px}
+  .sellos svg{width:18px;height:18px}
+  .sellos b{font-size:11px}
+  .sellos small{font-size:9.5px}
+  .favorito{font-size:9px;padding:4px 7px 5px;letter-spacing:.03em}
+  .panel{padding-left:13px;padding-right:13px}
+  .renglon{margin-left:9px;margin-right:9px}
   .estampilla small{font-size:10.5px;letter-spacing:.14em}
   .estampilla b{font-size:17px}
   .cinta span{font-size:12.5px;gap:11px;padding-right:11px}
@@ -287,13 +337,26 @@ h1{animation:entra .6s var(--suave) .2s backwards}
   .podio{height:250px}
 }
 @media (min-width:560px) and (max-width:999px){
-  .foto,.panel{width:100%;max-width:620px;margin-left:auto;margin-right:auto}
+  /* La foto queda a sangre, de borde a borde; solo la hoja de abajo se centra */
+  .panel{width:100%;max-width:640px;margin-left:auto;margin-right:auto;padding-left:26px;padding-right:26px}
+  .foto{max-height:600px;border-radius:0 0 42px 42px}
   .pila,.cierre{padding-left:max(16px,calc(50vw - 294px));padding-right:max(16px,calc(50vw - 294px))}
+  .sellos li{padding:16px 10px 15px}
+  .sellos b{font-size:14px}
+  .sellos small{font-size:11.5px}
 }
 @media (min-width:1000px){
   .compra{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1320px;margin:auto}
-  .foto{height:calc(100vh - 48px);max-height:860px;margin:24px 0 24px 24px;border-radius:32px}
-  .estampilla{width:132px;height:132px;right:26px;bottom:26px}
+  /* En computador vuelven las dos columnas: la hoja ya no se monta sobre la foto */
+  .foto{height:calc(100vh - 48px);min-height:0;max-height:860px;margin:24px 0 24px 24px;border-radius:32px}
+  .panel{margin-top:0;border-radius:0;background:none;box-shadow:none}
+  .sellos{gap:10px;margin-top:9px}
+  .sellos li{padding:17px 10px 16px;border-radius:19px}
+  .sellos .icono{width:42px;height:42px}
+  .sellos svg{width:24px;height:24px}
+  .sellos b{font-size:14.5px}
+  .sellos small{font-size:12px}
+  .estampilla{width:132px;height:132px;left:26px;bottom:26px}
   .estampilla small{font-size:16px;margin-bottom:5px}
   .estampilla b{font-size:29px}
   .cinta{padding:13px 0}

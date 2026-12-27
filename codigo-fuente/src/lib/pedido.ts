@@ -90,6 +90,9 @@ export const iniciarPixel = () => {
   const s = document.createElement('script')
   s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js'
   document.head.append(s)
+  // autoConfig en false: el pixel no se pone a adivinar clics por su cuenta. Los eventos
+  // que importan (ver, empezar y comprar) los mandamos nosotros, con el valor en pesos.
+  w.fbq('set', 'autoConfig', false, CONFIG.pixel)
   w.fbq('init', CONFIG.pixel); w.fbq('track', 'PageView')
 }
 export const evento = (nombre: string, p: Pack, extra?: object) =>

@@ -10,39 +10,102 @@ type Modo = 'guardado' | 'whatsapp' | 'prueba'
 
 const vibrar = (p: number | number[]) => { try { navigator.vibrate?.(p) } catch { /* el iPhone no vibra */ } }
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-// Solo nos aguantamos el video si el celular pide ahorrar datos o la red es de verdad mala.
-// Antes tambien bloqueaba con "3g", y Chrome marca 3g a muchos 4g normales de Colombia:
-// por eso a mucha gente nunca le arrancaba el video de arriba.
-const lento = () => { const c = (navigator as any).connection; return !!c && (c.saveData || /^(slow-)?2g$/.test(c.effectiveType || '')) }
+// Solo nos aguantamos el video si la persona pidió ahorrar datos. Antes también
+// bloqueaba con "3g", y Chrome le pone 3g a muchos 4g normales de Colombia: por eso
+// a mucha gente nunca le arrancaba el video de arriba. Los videos pesan 270 kB.
+const ahorrando = () => { const c = (navigator as any).connection; return !!c && !!c.saveData }
 const base = CONFIG.packs[0].precio
 
-/* ---------- Video liviano: primero la foto; el video baja cuando ya hace falta ---------- */
+/* ---------- Despertador común: el primer toque de la persona arranca lo que el celular bloqueó ----------
+   El iPhone (sobre todo en modo de bajo consumo) y algunos Android se niegan a arrancar
+   un video solos. Pero apenas la persona toca, desliza o mueve algo, ya SÍ dejan. Aquí
+   guardamos todos los clips y los volvemos a intentar con cualquier señal de vida. */
+const dormidos = new Set<() => void>()
+let timbrando = false
+function apuntarse(reintentar: () => void) {
+  dormidos.add(reintentar)
+  if (!timbrando) {
+    timbrando = true
+    const tocar = () => dormidos.forEach(f => f())
+    // Cualquier cosa que haga la persona cuenta como permiso para reproducir
+    const senales = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown', 'scroll', 'wheel', 'focus', 'pageshow', 'visibilitychange', 'orientationchange', 'resize']
+    senales.forEach(s => addEventListener(s, tocar, { passive: true, capture: true }))
+    // Y aunque no toque nada: insistimos solos. Rapidito los primeros diez segundos,
+    // que es cuando se decide la venta, y después de vez en cuando por si algo se cayó.
+    let vueltas = 0
+    const insistir = () => { tocar(); setTimeout(insistir, ++vueltas < 20 ? 500 : 2500) }
+    setTimeout(insistir, 500)
+  }
+  return () => dormidos.delete(reintentar)
+}
+
+/* ---------- Video liviano: primero la foto; el video entra encima apenas pueda ---------- */
 function Clip({ nombre, texto, primero }: { nombre: string; texto: string; primero?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [corre, setCorre] = useState(false)
   useEffect(() => {
     const v = ref.current!
-    if (quieto() || (primero && lento())) return
+    if (quieto() || ahorrando()) return
+
+    // Mudo DE VERDAD. No basta con la propiedad: el iPhone mira el atributo en el HTML
+    // antes de decidir si deja arrancar el video solo. Esto era lo que lo trababa.
     v.muted = true
-    let ver: IntersectionObserver
-    const empezar = () => {
-      ver = new IntersectionObserver(es => {
-        const x = es[es.length - 1]
-        if (x.isIntersecting) {
-          if (!v.src) v.src = `media/${nombre}.mp4`
-          v.play()?.catch(() => {})
-        } else v.pause()
-      }, { rootMargin: primero ? '0px' : '200px 0px' })
-      ver.observe(v)
+    v.defaultMuted = true
+    v.setAttribute('muted', '')
+    v.setAttribute('playsinline', '')
+    v.setAttribute('webkit-playsinline', '')
+
+    let vivo = true
+    let recaidas = 0
+    const margen = primero ? 100 : 400
+    const cerca = () => { const r = v.getBoundingClientRect(); return r.bottom > -margen && r.top < innerHeight + margen }
+    const rodando = () => !v.paused && !v.ended && v.readyState >= 3 && v.currentTime > 0
+
+    const revisar = () => { if (vivo && rodando()) setCorre(true) }
+
+    const intentar = () => {
+      if (!vivo) return
+      if (document.hidden) return
+      if (!cerca()) { if (!v.paused) v.pause(); return }
+      if (!v.getAttribute('src')) { v.setAttribute('src', `media/${nombre}.mp4`); v.load() }
+      if (!v.paused) return revisar()
+      const p = v.play()
+      if (p) p.then(revisar).catch(() => { /* el celular dijo que no: lo volvemos a intentar al primer toque */ })
     }
-    if (primero && document.readyState !== 'complete') addEventListener('load', empezar, { once: true })
-    else empezar()
-    return () => { removeEventListener('load', empezar); ver?.disconnect() }
+
+    // Si el archivo falla a medias (red que se cae en pleno camino), lo recogemos del suelo
+    const tropiezo = () => {
+      if (!vivo || recaidas++ > 2) return
+      v.removeAttribute('src'); v.load()
+      setTimeout(intentar, 600)
+    }
+
+    const eventos: [string, () => void][] = [
+      ['loadeddata', intentar], ['canplay', intentar], ['canplaythrough', intentar],
+      ['playing', revisar], ['timeupdate', revisar], ['stalled', intentar], ['suspend', intentar], ['error', tropiezo]
+    ]
+    eventos.forEach(([e, f]) => v.addEventListener(e, f))
+
+    const ver = new IntersectionObserver(() => intentar(), { rootMargin: `${margen}px 0px` })
+    ver.observe(v)
+    const bajarse = apuntarse(intentar)
+
+    // El de arriba no espera a que cargue toda la página: apenas la foto esté puesta, arranca.
+    // Antes esperaba el "load" completo y por eso la primera pantalla se veía muerta un buen rato.
+    const foto = v.previousElementSibling as HTMLImageElement | null
+    if (primero && foto && !foto.complete) foto.addEventListener('load', intentar, { once: true })
+    intentar()
+
+    return () => {
+      vivo = false
+      ver.disconnect(); bajarse()
+      eventos.forEach(([e, f]) => v.removeEventListener(e, f))
+    }
   }, [])
   return (
-    <div className="clip">
+    <div className={`clip ${corre ? 'vivo' : ''}`}>
       <img src={`media/${nombre}.jpg`} alt={texto} width={720} height={primero ? 654 : 800} loading={primero ? 'eager' : 'lazy'} decoding="async" />
-      <video ref={ref} className={corre ? 'corre' : ''} onPlaying={() => setCorre(true)} loop playsInline preload="none" tabIndex={-1} aria-hidden="true" />
+      <video ref={ref} className={corre ? 'corre' : ''} loop muted playsInline autoPlay preload="none" tabIndex={-1} aria-hidden="true" />
     </div>
   )
 }
@@ -58,6 +121,7 @@ function Precios({ pack, elegir }: { pack: number; elegir: (i: number) => void }
         return (
           <label key={i} className={`pack ${pack === i ? 'activo' : ''}`}>
             <input type="radio" name="pack" value={i} checked={pack === i} onChange={() => elegir(i)} />
+            {i === 1 && <span className="favorito" aria-hidden="true">El más pedido</span>}
             <span className={`cosas n${Math.min(p.cantidad, 3)}`} aria-hidden="true">
               <span className="sombra" />
               <span className="salto"><span className="flota">
@@ -73,6 +137,25 @@ function Precios({ pack, elegir }: { pack: number; elegir: (i: number) => void }
     </fieldset>
   )
 }
+
+/* ---------- Las tres razones para no cerrar la página, en fila y con su dibujito ---------- */
+const Camion = () => (
+  <svg viewBox="0 0 28 28" aria-hidden="true"><g className="trazo"><path d="M2.6 7.4h12.2v10.2H2.6z" /><path d="M14.8 10.6h4.4l3.8 3.9v3.1h-8.2z" /><path d="M2.6 14h12.2" /></g><circle cx="7.4" cy="20.3" r="2.3" /><circle cx="18.9" cy="20.3" r="2.3" /></svg>
+)
+const Billete = () => (
+  <svg viewBox="0 0 28 28" aria-hidden="true"><g className="trazo"><path d="M2.4 6.6h23.2v11.6H2.4z" /><path d="M2.4 21.6h23.2" /></g><circle cx="14" cy="12.4" r="3.1" /></svg>
+)
+const Pin = () => (
+  <svg viewBox="0 0 28 28" aria-hidden="true"><g className="trazo"><path d="M14 25.4s8.4-7.7 8.4-13.5a8.4 8.4 0 1 0-16.8 0C5.6 17.7 14 25.4 14 25.4z" /></g><circle cx="14" cy="11.6" r="3.1" /></svg>
+)
+const SELLOS = [[<Camion />, 'Envío gratis', 'va incluido en el precio'], [<Billete />, 'Pagas al recibir', 'en efectivo, en tu puerta'], [<Pin />, 'A toda Colombia', 'donde tú vivas']] as const
+const Sellos = () => (
+  <ul className="sellos">
+    {SELLOS.map(([icono, fuerte, flojo]) => (
+      <li key={fuerte}><span className="icono">{icono}</span><b>{fuerte}</b><small>{flojo}</small></li>
+    ))}
+  </ul>
+)
 
 /* ---------- Renglones de la etiqueta ---------- */
 type PropsRenglon = {
@@ -345,6 +428,7 @@ export default function App({ guardado }: { guardado?: Guardado }) {
           <header className="nombre">
             <h1><i>Masajeador</i> N7</h1>
             <p className="promesa">Unas manos que te amasan el cuello y los hombros <i>cuando tú quieras</i>. Lo pides hoy y lo pagas <b>en tu casa</b>, cuando ya lo tengas puesto.</p>
+            <Sellos />
           </header>
 
           {!listo && (
