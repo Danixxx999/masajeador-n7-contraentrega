@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Revisión del celular — Masajeador N7</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:18px;background:#13110d;color:#f6f1e4;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  h1{font-size:21px;margin:0 0 4px}
+  p.sub{margin:0 0 18px;color:#a9a391;font-size:14px}
+  .f{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #2b2720}
+  .f b{display:block;font-size:15px}
+  .f span{font-size:13px;color:#a9a391}
+  .ok,.mal,.med{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700}
+  .ok{background:#2d5a1e;color:#cdf5bb}
+  .mal{background:#6e1f1f;color:#ffd0d0}
+  .med{background:#6b5415;color:#ffe6a8}
+  .caja{margin:20px 0;padding:14px;border-radius:14px;background:#1d1a14}
+  #cuadro{width:72px;height:72px;border-radius:14px;background:linear-gradient(100deg,#43702f 0 34%,#7fc35f 44%,#43702f 54% 100%);background-size:260% 100%;animation:mueve 1.6s linear infinite,gira 2.4s ease-in-out infinite}
+  @keyframes mueve{from{background-position:150% 0}to{background-position:-110% 0}}
+  @keyframes gira{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
+  video{width:100%;max-width:280px;border-radius:12px;display:block;background:#000}
+  #copiar{margin-top:18px;width:100%;padding:15px;border:0;border-radius:99px;background:#c9a955;color:#13110d;font-size:17px;font-weight:800}
+  pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:#a9a391;background:#1d1a14;padding:12px;border-radius:10px;margin-top:12px}
+</style>
+</head>
+<body>
+<h1>Revisión del celular</h1>
+<p class="sub">Esta página mira por qué no se ven las animaciones. No vende nada, es solo para revisar.</p>
+
+<div class="caja">
+  <b style="font-size:14px">¿Este cuadro se mueve y brilla?</b>
+  <div style="display:flex;gap:14px;align-items:center;margin-top:10px">
+    <div id="cuadro"></div>
+    <span style="font-size:13px;color:#a9a391">Si está quieto, tu celular tiene las animaciones apagadas.</span>
+  </div>
+</div>
+
+<div class="caja">
+  <b style="font-size:14px">¿Este video se reproduce solo?</b>
+  <video id="v" muted loop playsinline preload="auto" style="margin-top:10px"></video>
+  <span id="vest" style="font-size:13px;color:#a9a391"></span>
+</div>
+
+<div id="lista"></div>
+
+<button id="copiar">Copiar el resultado</button>
+<pre id="texto"></pre>
+
+<script>
+(function(){
+  var L = document.getElementById('lista');
+  var filas = [];
+  function fila(estado, titulo, detalle){
+    filas.push([estado, titulo, detalle]);
+    var d = document.createElement('div'); d.className='f';
+    var i = document.createElement('div'); i.className=estado;
+    i.textContent = estado==='ok' ? '\u2713' : estado==='mal' ? '\u2717' : '!';
+    var t = document.createElement('div');
+    var b = document.createElement('b'); b.textContent = titulo;
+    var s = document.createElement('span'); s.textContent = detalle;
+    t.appendChild(b); t.appendChild(s);
+    d.appendChild(i); d.appendChild(t); L.appendChild(d);
+  }
+
+  // 1. Animaciones apagadas en el sistema
+  var quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  fila(quieto?'mal':'ok', quieto?'Animaciones APAGADAS en el celular':'Animaciones permitidas',
+       quieto ? 'Esta es la causa. Está en Ahorro de batería o en Accesibilidad.' : 'El celular deja que las cosas se muevan.');
+
+  // 2. Comprobamos que de verdad se mueva, no solo que este permitido
+  var c = document.getElementById('cuadro');
+  var a1 = getComputedStyle(c).backgroundPosition;
+  setTimeout(function(){
+    var a2 = getComputedStyle(c).backgroundPosition;
+    var corriendo = (document.getAnimations ? document.getAnimations().filter(function(x){return x.playState==='running'}).length : -1);
+    var se = (a1 !== a2);
+    fila(se?'ok':'mal', se?'El cuadro SE ESTÁ moviendo':'El cuadro está QUIETO',
+         'animaciones activas: ' + corriendo + ' | ' + a1 + ' -> ' + a2);
+    resto();
+  }, 700);
+
+  function resto(){
+    // 3. Conexion: antes bloqueaba el video de arriba
+    var cn = navigator.connection || {};
+    var tipo = cn.effectiveType || 'no se sabe';
+    var ahorro = !!cn.saveData;
+    var lento = ahorro || /^(slow-)?2g$/.test(tipo);
+    fila(lento?'mal':'ok', lento?'Conexión marcada como LENTA':'Conexión buena',
+         'tipo: ' + tipo + ' | ahorro de datos: ' + (ahorro?'SÍ':'no') +
+         (lento ? ' -> por esto el video de arriba no arranca' : ''));
+
+    // 4. Video
+    var v = document.getElementById('v');
+    v.src = 'media/hero.mp4';
+    var p = v.play();
+    if (p && p.catch) p.catch(function(e){
+      fila('mal','El celular NO deja reproducir el video solo', String((e && e.name) || e));
+      pintar();
+    });
+    setTimeout(function(){
+      var anda = !v.paused && v.currentTime > 0;
+      document.getElementById('vest').textContent = anda ? 'Va en el segundo ' + v.currentTime.toFixed(1) : 'No arrancó';
+      fila(anda?'ok':'mal', anda?'El video SÍ se reproduce solo':'El video NO se reproduce',
+           'segundo: ' + v.currentTime.toFixed(2) + ' | listo: ' + v.readyState + ' | error: ' + (v.error ? v.error.code : 'ninguno'));
+
+      fila('med','Datos del aparato',
+           'memoria: ' + (navigator.deviceMemory || '?') + 'GB | nucleos: ' + (navigator.hardwareConcurrency || '?') +
+           ' | pantalla: ' + innerWidth + 'x' + innerHeight + ' | ' + navigator.userAgent.slice(0,90));
+      pintar();
+    }, 2500);
+  }
+
+  function pintar(){
+    var t = filas.map(function(f){ return (f[0]==='ok'?'[OK] ':f[0]==='mal'?'[MAL] ':'[i] ') + f[1] + ' -- ' + f[2]; }).join('\n');
+    document.getElementById('texto').textContent = t;
+    document.getElementById('copiar').onclick = function(){
+      navigator.clipboard.writeText(t).then(function(){ document.getElementById('copiar').textContent = 'Copiado, pegamelo en el chat'; },
+        function(){ document.getElementById('copiar').textContent = 'Mandame una foto de la pantalla'; });
+    };
+  }
+})();
+</script>
+</body>
+</html>

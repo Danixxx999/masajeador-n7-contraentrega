@@ -10,7 +10,10 @@ type Modo = 'guardado' | 'whatsapp' | 'prueba'
 
 const vibrar = (p: number | number[]) => { try { navigator.vibrate?.(p) } catch { /* el iPhone no vibra */ } }
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-const lento = () => { const c = (navigator as any).connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType || '')) }
+// Solo nos aguantamos el video si el celular pide ahorrar datos o la red es de verdad mala.
+// Antes tambien bloqueaba con "3g", y Chrome marca 3g a muchos 4g normales de Colombia:
+// por eso a mucha gente nunca le arrancaba el video de arriba.
+const lento = () => { const c = (navigator as any).connection; return !!c && (c.saveData || /^(slow-)?2g$/.test(c.effectiveType || '')) }
 const base = CONFIG.packs[0].precio
 
 /* ---------- Video liviano: primero la foto; el video baja cuando ya hace falta ---------- */
@@ -235,11 +238,30 @@ export default function App({ guardado }: { guardado?: Guardado }) {
     if (quieto()) return
     const piezas = [...document.querySelectorAll<HTMLElement>('[data-wao]')].filter(x => x.getBoundingClientRect().top > innerHeight * 0.9)
     piezas.forEach(x => x.classList.add('espera'))
+    const mostrar = (x: Element) => { x.classList.add('entra'); x.classList.remove('espera') }
     const ver = new IntersectionObserver(es => es.forEach(x => {
-      if (x.isIntersecting || x.boundingClientRect.top < 0) { x.target.classList.add('entra'); x.target.classList.remove('espera'); ver.unobserve(x.target) }
+      if (x.isIntersecting || x.boundingClientRect.top < 0) { mostrar(x.target); ver.unobserve(x.target) }
     }), { rootMargin: '0px 0px -9% 0px' })
     piezas.forEach(x => ver.observe(x))
-    return () => ver.disconnect()
+
+    // Red de seguridad: el vigia a veces se duerme (al deslizar rapido, al volver con
+    // el boton de atras, o cuando el celular esta ahorrando bateria) y deja un bloque
+    // invisible estando a la vista. Esto lo rescata. Mas vale verlo sin animacion que
+    // no verlo: un pedazo en blanco es una venta perdida.
+    const rescatar = () => {
+      const quedan = document.querySelectorAll<HTMLElement>('.espera')
+      quedan.forEach(x => { if (x.getBoundingClientRect().top < innerHeight * 0.95) { mostrar(x); ver.unobserve(x) } })
+      if (!document.querySelector('.espera')) clearInterval(reloj)
+    }
+    const reloj = setInterval(rescatar, 400)
+    addEventListener('scroll', rescatar, { passive: true })
+    addEventListener('pageshow', rescatar)
+    addEventListener('visibilitychange', rescatar)
+    return () => {
+      ver.disconnect(); clearInterval(reloj)
+      removeEventListener('scroll', rescatar); removeEventListener('pageshow', rescatar)
+      removeEventListener('visibilitychange', rescatar)
+    }
   }, [])
   useEffect(() => { (window as any).claude?.hot?.snapshot?.(() => ({ datos, pack })) }, [datos, pack])
   useEffect(() => {

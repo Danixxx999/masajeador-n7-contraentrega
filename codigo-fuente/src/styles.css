@@ -313,4 +313,16 @@ h1{animation:entra .6s var(--suave) .2s backwards}
   .fija{justify-content:center}
   .pedir.plano{flex:0 1 340px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Si el celular tiene las animaciones apagadas (ahorro de bateria o accesibilidad)
+   quitamos todo lo que se desplaza o rebota, que es lo que marea. Pero la pagina no
+   se queda muerta: dejamos brillos que solo suben y bajan de opacidad, que no mueven
+   nada de sitio y por eso no molestan a nadie. */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .estampilla::before{display:none}
+  .estampilla::after,.pedir::after,.fondo::after{animation:destello 2.4s ease-in-out infinite!important;background-position:-40% 0!important}
+  .pedir::before{animation:destello 2s ease-in-out infinite!important;box-shadow:0 0 0 7px #43702f26}
+  .pedir.dorado::before{box-shadow:0 0 0 7px #c9a95530}
+  .pack small span{animation:destello 1.8s ease-in-out infinite!important}
+}
+@keyframes destello{0%,100%{opacity:1}50%{opacity:.35}}
