@@ -1,7 +1,7 @@
 import { type ComponentChildren, type JSX } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import {
-  CAMPOS, CONFIG, VACIO, buscarCiudad, cargarCiudades, digitos, enlaceAyuda, enlaceWhatsapp, evento, guardarPedido, haySupabase, iniciarPixel,
+  CAMPOS, CONFIG, Rechazo, VACIO, buscarCiudad, cargarCiudades, digitos, enlaceAyuda, enlaceWhatsapp, evento, guardarPedido, haySupabase, iniciarPixel,
   laCiudad, limpio, miNumero, pesos, revisar, unidades, type Campo, type Ciudad, type Datos, type Orden
 } from './lib/pedido'
 
@@ -391,9 +391,11 @@ export default function App({ guardado }: { guardado?: Guardado }) {
     let modo: Modo = 'prueba'
     if (haySupabase() || CONFIG.hoja) {
       setEnviando(true)
-      try { await guardarPedido(orden) } catch {
+      try { await guardarPedido(orden) } catch (err) {
         setEnviando(false)
-        return setFallo('No se pudo enviar. Revisa tu internet y dale otra vez; tus datos siguen aquí.')
+        return (err instanceof Rechazo ? err.message : '') === 'limite'
+          ? setFallo('Ya tenemos varios pedidos de hoy con ese celular. Tranquilo: te llamamos para confirmarlos.')
+          : setFallo('No se pudo enviar. Dale otra vez; tus datos siguen aquí.')
       }
       setEnviando(false)
       evento('Purchase', p, { eventID: orden.id })

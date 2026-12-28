@@ -110,31 +110,39 @@ export const enviarAHoja = async (o: Orden) => {
   if (!(await r.json()).ok) throw new Error('La hoja no guardó el pedido')
 }
 
-/* Supabase. Se usa la llave publicable: solo puede crear pedidos, nunca leerlos ni borrarlos.
-   Quién puede hacer qué lo manda la base de datos, no esta página (ver supabase.sql). */
+/* Supabase. Se usa la llave publicable: solo puede crear pedidos, por la función crear_pedido.
+   Quién puede hacer qué, y los precios, los manda la base de datos (ver supabase.sql). */
+const PRODUCTO = 'Masajeador N7'  // Igual que en la tabla "precios"
+/** La base contestó y dijo que no. No sirve de nada volver a intentar. */
+export class Rechazo extends Error {}
 export const haySupabase = () => !!(CONFIG.supabase?.url && CONFIG.supabase?.llave)
-export const enviarASupabase = async (o: Orden) => {
+const enviarASupabase = async (o: Orden) => {
   const { url, llave } = CONFIG.supabase!
-  const r = await fetch(url.replace(/\/+$/, '') + '/rest/v1/pedidos', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: llave,
-      Authorization: 'Bearer ' + llave,
-      Prefer: 'return=minimal'
-    },
-    body: JSON.stringify({
-      id: o.id, nombre: o.nombre, celular: o.celular, departamento: o.departamento,
-      ciudad: o.ciudad, direccion: o.direccion, detalle: o.detalle, cantidad: o.cantidad, total: o.total
+  const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 12000)
+  try {
+    const r = await fetch(url.replace(/\/+$/, '') + '/rest/v1/rpc/crear_pedido', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: llave },
+      body: JSON.stringify({ p: { ...o, producto: PRODUCTO } }),
+      signal: corte.signal
     })
-  })
-  // 409 = ese pedido ya estaba guardado (el cliente tocó dos veces). Para él, quedó bien.
-  if (!r.ok && r.status !== 409) throw new Error('Supabase ' + r.status + ': ' + await r.text().catch(() => ''))
+    if (!r.ok) throw new Error('Respuesta ' + r.status)
+    const j = await r.json()
+    if (!j?.ok) throw new Rechazo(j?.motivo || '')
+  } finally { clearTimeout(reloj) }
+}
+/** Si falla el internet, lo intenta otra vez solo. El número es el mismo, así que nunca queda doble. */
+const conReintento = async (o: Orden) => {
+  try { await enviarASupabase(o) } catch (e) {
+    if (e instanceof Rechazo) throw e
+    await new Promise(ok => setTimeout(ok, 1200))
+    await enviarASupabase(o)
+  }
 }
 
 /** Guarda el pedido donde esté configurado. Devuelve false si no hay a dónde (modo prueba). */
 export const guardarPedido = async (o: Orden) => {
-  if (haySupabase()) { await enviarASupabase(o); return true }
+  if (haySupabase()) { await conReintento(o); return true }
   if (CONFIG.hoja) { await enviarAHoja(o); return true }
   return false
 }

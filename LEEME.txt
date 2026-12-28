@@ -85,6 +85,8 @@ PASO 2.  TUS DATOS  (archivo:  subir/config.js )
   PRECIOS
     Los 3 precios. El de 1 unidad es el del anuncio. Los de 2 y 3
     son una propuesta: pon los tuyos. El "Ahorras" se calcula solo.
+    Cámbialos TAMBIÉN en Supabase > Table Editor > "precios": ese es
+    el precio que queda guardado en el pedido.
 
   SUPABASE
     Ya quedó puesto con tu proyecto. No lo toques.

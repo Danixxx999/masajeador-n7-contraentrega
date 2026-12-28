@@ -10,7 +10,7 @@ El cliente escoge 1, 2 o 3 unidades, llena la etiqueta de envío (nombre, celula
 |---|---|
 | `codigo-fuente/` | El proyecto. Preact + Vite, en TypeScript. Aquí se trabaja. |
 | `subir/` | Lo ya compilado. **Esto es lo que va al hosting**, tal cual. |
-| `supabase.sql` | Crea la tabla de pedidos con los permisos puestos. |
+| `supabase.sql` | Deja listos los pedidos y los precios. Lo comparte con el morral: es el mismo archivo en los dos repositorios. |
 | `LEEME.txt` | El manual completo, paso a paso y en español sencillo. |
 | `pedidos.gs` | Opción vieja con Google Sheets. Sin usar. |
 
@@ -27,11 +27,11 @@ npm run build   # deja la carpeta "subir" lista otra vez
 - Los colores y animaciones en `codigo-fuente/src/styles.css`
 - Las fotos y videos en `codigo-fuente/public/media/`
 
-Si solo cambias los **precios**, no hace falta compilar: editas `subir/config.js` y lo vuelves a subir.
+Si solo cambias los **precios**, no hace falta compilar: editas `subir/config.js` y lo vuelves a subir. **Cámbialos también en Supabase > Table Editor > `precios`**, que es el precio que queda en el pedido.
 
 ## Cómo llegan los pedidos
 
-Van a una tabla de Supabase. La tabla tiene el permiso restringido a **solo insertar**: la página puede crear pedidos, pero no leerlos, ni cambiarlos, ni borrarlos. Aunque alguien saque la llave del código de la página, no puede sacar la lista de clientes — para verla hay que entrar con la cuenta a supabase.com.
+Van a una tabla de Supabase. La página no toca la tabla directo: llama a la función `crear_pedido`, que solo sabe crear pedidos, revisa los datos y pone el precio desde la tabla `precios`. Nadie puede leerlos, ni cambiarlos, ni borrarlos desde la página. Aunque alguien saque la llave del código de la página, no puede sacar la lista de clientes — para verla hay que entrar con la cuenta a supabase.com.
 
 Por eso la llave que aparece en `config.js` es la **publicable** (`sb_publishable_`), que está hecha para ir en el navegador a la vista de todos. La llave secreta no se usa en ningún lado de esta página.
 
